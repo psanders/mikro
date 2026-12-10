@@ -518,6 +518,15 @@ export function createInvokeLLM(
       //   is just a lead-in that should not be surfaced.
       // Each falls back to the other when its preferred text is empty.
       const postToolText = getTextFromContent(response.content);
+
+      // Claude can decline a turn (stop_reason "refusal") and reply with no text.
+      // Nothing is sent then, so leave a trace of why the customer got silence.
+      if (response.response_metadata?.stop_reason === "refusal") {
+        logger.warn("llm declined to answer", {
+          agent: agent.name,
+          category: response.response_metadata.stop_details?.category ?? null
+        });
+      }
       const finalResponse =
         agent.replyMode === "pre-tool"
           ? textFromTurnWithToolCall.trim() || postToolText

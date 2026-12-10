@@ -20,18 +20,8 @@ const MODEL_REGISTRY: Record<LLMVendor, { models: string[]; visionModels: string
     visionModels: ["gpt-4o", "gpt-4o-mini", "gpt-5.2", "gpt-5-mini", "gpt-4.1"]
   },
   anthropic: {
-    models: [
-      "claude-opus-4-6",
-      "claude-sonnet-4-5-20250929",
-      "claude-sonnet-4-20250514",
-      "claude-haiku-4-5-20251001"
-    ],
-    visionModels: [
-      "claude-opus-4-6",
-      "claude-sonnet-4-5-20250929",
-      "claude-sonnet-4-20250514",
-      "claude-haiku-4-5-20251001"
-    ]
+    models: ["claude-opus-4-6", "claude-sonnet-5-5", "claude-haiku-4-5-20251001"],
+    visionModels: ["claude-opus-4-6", "claude-sonnet-5-5", "claude-haiku-4-5-20251001"]
   },
   google: {
     models: ["gemini-2.5-pro", "gemini-2.5-flash", "gemini-2.5-flash-lite"],
@@ -93,9 +83,35 @@ export function validateModelForVendor(
 const OPENAI_FIXED_TEMPERATURE_MODELS = ["gpt-5.2", "gpt-5-mini", "gpt-4.1"];
 
 /**
+ * Claude models whose API takes no `temperature` (a non-default value is a 400)
+ * and no forced tool choice (also a 400). They think before answering instead,
+ * and `effort` sets how much.
+ */
+const ANTHROPIC_EFFORT_MODELS = ["claude-sonnet-5-5"];
+
+/**
+ * How hard an effort model thinks. "low" suits chat, summaries and judging: it
+ * skips thinking on simple turns, so WhatsApp replies stay fast.
+ */
+const ANTHROPIC_EFFORT = "low";
+
+/**
+ * A Claude effort model. LangChain's structured output forces a tool call by
+ * default, which these models reject, so it asks for a JSON schema reply instead.
+ */
+class ChatAnthropicEffort extends ChatAnthropic {
+  // The base method is overloaded; this passes every overload straight through.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  override withStructuredOutput(schema: any, config?: any): any {
+    return super.withStructuredOutput(schema, { method: "jsonSchema", ...config });
+  }
+}
+
+/**
  * Create a LangChain chat model based on configuration.
  * @param config - LLM configuration with vendor, apiKey, and model
- * @param options - Additional options for the model
+ * @param options - Additional options for the model (`temperature` does not apply
+ *   to Claude effort models, which take none)
  * @returns LangChain BaseChatModel instance
  */
 export function createChatModel(
@@ -124,6 +140,13 @@ export function createChatModel(
     }
 
     case "anthropic":
+      if (ANTHROPIC_EFFORT_MODELS.includes(model)) {
+        return new ChatAnthropicEffort({
+          apiKey,
+          model,
+          outputConfig: { effort: ANTHROPIC_EFFORT }
+        });
+      }
       return new ChatAnthropic({
         apiKey,
         model,

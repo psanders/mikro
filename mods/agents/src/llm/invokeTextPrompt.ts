@@ -17,5 +17,6 @@ import { createChatModel, type LLMConfig } from "./providers.js";
 export async function invokeTextPrompt(config: LLMConfig, prompt: string): Promise<string> {
   const model = createChatModel(config, { temperature: 0.4 });
   const response = await model.invoke([new HumanMessage(prompt)]);
-  return typeof response.content === "string" ? response.content : "";
+  // A model that thinks first replies with blocks, not a string.
+  return response.text;
 }
