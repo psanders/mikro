@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [3.20.4](https://github.com/psanders/mikro/compare/v3.20.3...v3.20.4) (2026-12-10)
+
+### Bug Fixes
+
+- **agents:** answer with Claude Sonnet 5.5 in place of the retired Sonnet 4.5 ([#406](https://github.com/psanders/mikro/issues/406)) ([61c46ac](https://github.com/psanders/mikro/commit/61c46ac516dfc8b94da8344fcb1a7307f711cc9a))
+
 ## [3.20.3](https://github.com/psanders/mikro/compare/v3.20.2...v3.20.3) (2026-11-25)
 
 ### Bug Fixes
