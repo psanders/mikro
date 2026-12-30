@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [3.21.0](https://github.com/psanders/mikro/compare/v3.20.4...v3.21.0) (2026-12-30)
+
+### Features
+
+- **apiserver:** let an admin override a credit policy rejection with a reason ([#407](https://github.com/psanders/mikro/issues/407)) ([6ae17fa](https://github.com/psanders/mikro/commit/6ae17fafc8758c766590e3ec5da9b4704d96ddda))
+
 ## [3.20.4](https://github.com/psanders/mikro/compare/v3.20.3...v3.20.4) (2026-12-10)
 
 ### Bug Fixes
