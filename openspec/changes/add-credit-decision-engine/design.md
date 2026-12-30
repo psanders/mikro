@@ -183,8 +183,8 @@ Each result carries: `outcome`, `reasons[]` (code and message), `mikroScore`, `c
 - **When it runs.** The decision is computed and stored after every application upsert. For a pushed report, it runs for every open application whose `idNumber` matches the cédula (statuses `RECEIVED`, `IN_REVIEW`, `PENDING_DECISION`).
 - **Pure function.** The evaluator lives in `@mikro/score`, so the Ops UI or the extension could preview it.
 - **Loading the policy.** Boot loads `credit-policy.json` from the directory of mikro.json if the file exists, otherwise the bundled `POLICY_V1` (`mods/score/src/policy/v1.ts`). `policyHash` is the SHA-256 of the canonical JSON. A file that fails validation fails boot (fail loud, like mikro.json), but there is no new key in mikro.json. This avoids repeating the rollback outage of 2026-09-18.
-- **Gating approval.** `approve` fails with `CREDIT_POLICY_BLOCKED` only when the application's latest decision is `REJECT` (a hard NO that was actually checked). Missing lookups never block, because each query costs money and the admin may approve with the information in hand. There is no override.
-- **Recording the decision.** The approved and rejected events carry `creditDecisionId`, `outcome` and `policyVersion`. The `policyException` field stays `false`.
+- **Gating approval.** `approve` fails with `CREDIT_POLICY_BLOCKED` only when the application's latest decision is `REJECT` (a hard NO that was actually checked). Missing lookups never block, because each query costs money and the admin may approve with the information in hand. An admin can override the hard NO with a written `policyExceptionReason`, kept in `decisionNote` with the overridden codes.
+- **Recording the decision.** The approved and rejected events carry `creditDecisionId`, `outcome` and `policyVersion`. The `policyException` field is `true` when the admin overrode a hard NO.
 
 ### D7. Extension auth, automatic push and closing
 

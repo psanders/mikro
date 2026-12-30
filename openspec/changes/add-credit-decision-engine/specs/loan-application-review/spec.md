@@ -10,7 +10,7 @@ Only an ADMIN SHALL act on a `PENDING_DECISION` application:
 
 Each SHALL record `decidedById`, `decidedAt` and `decisionNote`.
 
-**approve** SHALL fail with `CREDIT_POLICY_BLOCKED` only when the application's latest `CreditDecision` is `REJECT`. There is no override. `REVIEW` and `APPROVE` do not block, and neither do lookups that weren't done: the admin may approve with the information in hand. The approved and rejected events SHALL carry `creditDecisionId`, `creditOutcome` and `policyVersion`.
+**approve** SHALL fail with `CREDIT_POLICY_BLOCKED` only when the application's latest `CreditDecision` is `REJECT` and no `policyExceptionReason` is given. With a reason, the admin overrides the policy: the reason and the overridden reason codes SHALL be stored in `decisionNote`, and the approved event SHALL carry `policyException: true`. A `policyExceptionReason` without a `REJECT` decision SHALL fail with `CREDIT_POLICY_NOT_REJECTED`. `REVIEW` and `APPROVE` do not block, and neither do lookups that weren't done: the admin may approve with the information in hand. The approved and rejected events SHALL carry `creditDecisionId`, `creditOutcome` and `policyVersion`.
 
 #### Scenario: Approve with adjusted terms
 
@@ -19,8 +19,13 @@ Each SHALL record `decidedById`, `decidedAt` and `decisionNote`.
 
 #### Scenario: Hard NO blocks approval
 
-- **WHEN** an admin approves a pending application whose latest credit decision is `REJECT`
+- **WHEN** an admin approves a pending application whose latest credit decision is `REJECT`, without a `policyExceptionReason`
 - **THEN** the request fails with `CREDIT_POLICY_BLOCKED`, and the status stays `PENDING_DECISION`
+
+#### Scenario: Admin overrides a hard NO
+
+- **WHEN** an admin approves that application with a `policyExceptionReason`
+- **THEN** its status becomes `APPROVED`, the note holds the reason and the overridden codes, and the event has `policyException: true`
 
 #### Scenario: Approve without bureau lookups
 

@@ -227,7 +227,7 @@ const applicationReturned: EventMapper = async ({ result, ctx }) => {
   };
 };
 
-const applicationApproved: EventMapper = async ({ result, ctx }) => {
+const applicationApproved: EventMapper = async ({ input, result, ctx }) => {
   const app = result as ApplicationRow;
   const actorName = await resolveActorName(db(ctx), ctx.userId);
   const name = applicationDisplayName(app);
@@ -242,11 +242,13 @@ const applicationApproved: EventMapper = async ({ result, ctx }) => {
     applicationId: app.id,
     amount: approvedAmount,
     summary: `Solicitud de ${name} aprobada${approvedAmount != null ? ` por ${formatDop(approvedAmount)}` : ""}`,
-    // No policy-override concept exists in the approve flow today, so this is
-    // always false; the amber "exception" treatment is reserved for when it does.
+    // The approve guard accepts a reason only against a hard NO, so its presence
+    // means the policy was overridden (amber "exception" treatment in the feed).
     payload: {
       ...applicationBase(app),
-      policyException: false,
+      policyException: Boolean(
+        (input as { policyExceptionReason?: string } | undefined)?.policyExceptionReason
+      ),
       ...(approvedAmount != null ? { approvedAmount } : {}),
       ...(app.approvedTermWeeks != null ? { approvedTermWeeks: app.approvedTermWeeks } : {}),
       ...(app.decisionNote ? { note: app.decisionNote } : {}),

@@ -554,7 +554,14 @@ export const approveApplicationSchema = z
     ...applicationRef,
     approvedAmount: z.number().positive("Approved amount must be positive"),
     approvedTermWeeks: z.number().int().positive("Approved term must be a positive integer"),
-    note: z.string().trim().max(2000).optional()
+    note: z.string().trim().max(2000).optional(),
+    /** Why the admin approves against a credit policy hard NO; only valid on one. */
+    policyExceptionReason: z
+      .string()
+      .trim()
+      .min(1, "A policy exception needs a reason")
+      .max(2000)
+      .optional()
   })
   .refine(requireRef, refMessage);
 
