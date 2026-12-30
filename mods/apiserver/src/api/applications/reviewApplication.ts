@@ -276,13 +276,28 @@ export function createApproveApplication(client: DbClient) {
       approvedTermWeeks: input.approvedTermWeeks
     });
     // Credit policy: only a hard NO that was actually checked blocks approval.
-    // Lookups that weren't done never block (each one costs money). No override.
+    // Lookups that weren't done never block (each one costs money). The admin may
+    // override it with a written reason, stored with the codes it overrode.
     const decision = await latestDecision(client as unknown as PrismaClient, app.id);
-    if (decision?.outcome === "REJECT") {
+    const exceptionReason = input.policyExceptionReason;
+    let note = input.note || null;
+    if (decision?.outcome === "REJECT" && !exceptionReason) {
       throw new TRPCError({
         code: "PRECONDITION_FAILED",
         message: `No se puede aprobar: ${decision.reasons.map((r) => r.message).join("; ")} [CREDIT_POLICY_BLOCKED]`
       });
+    }
+    if (exceptionReason) {
+      if (decision?.outcome !== "REJECT") {
+        throw new TRPCError({
+          code: "PRECONDITION_FAILED",
+          message:
+            "La política de crédito no rechaza esta solicitud; apruébala sin excepción [CREDIT_POLICY_NOT_REJECTED]"
+        });
+      }
+      const codes = decision.reasons.map((r) => r.code).join(", ");
+      const exception = `Excepción de política (${codes}): ${exceptionReason}`;
+      note = note ? `${note} | ${exception}` : exception;
     }
     return commitTransition(client, app, {
       status: to,
@@ -290,7 +305,7 @@ export function createApproveApplication(client: DbClient) {
       approvedTermWeeks: input.approvedTermWeeks,
       decidedById: actor.id,
       decidedAt: new Date(),
-      decisionNote: input.note || null
+      decisionNote: note
     });
   };
 }

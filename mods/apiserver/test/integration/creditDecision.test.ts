@@ -284,7 +284,7 @@ describe("credit decision engine (integration)", () => {
     const [ev] = await db.businessEvent.findMany({ where: { type: "application.approved" } });
     expect(payloadOf(ev).credit.outcome).to.not.equal("REJECT");
 
-    // A hard NO pushed while it waits for the admin: blocked, no override.
+    // A hard NO pushed while it waits for the admin: blocked.
     const ced = cedula();
     const blocked = await application(ced);
     await readyForDecision(blocked.id);
@@ -297,6 +297,45 @@ describe("credit decision engine (integration)", () => {
     expect((await db.loanApplication.findUnique({ where: { id: blocked.id } }))!.status).to.equal(
       "PENDING_DECISION"
     );
+  });
+
+  it("an admin overrides a hard NO with a reason, recorded as a policy exception", async () => {
+    const terms = { approvedAmount: 10000, approvedTermWeeks: 12 };
+    const policyExceptionReason = "Deuda vieja ya saldada";
+    const ced = cedula();
+    const app = await application(ced);
+    await readyForDecision(app.id);
+
+    // Nothing to override yet: the exception is refused.
+    await rejected(
+      admin.approveApplication({ id: app.id, ...terms, policyExceptionReason }),
+      "PRECONDITION_FAILED",
+      "CREDIT_POLICY_NOT_REJECTED"
+    );
+
+    await reviewer.ingestCreditReport(push(ced, delinquent));
+    await rejected(
+      admin.approveApplication({ id: app.id, ...terms, policyExceptionReason: "  " }),
+      "BAD_REQUEST"
+    );
+    await rejected(
+      reviewer.approveApplication({ id: app.id, ...terms, policyExceptionReason }),
+      "FORBIDDEN"
+    );
+
+    const approved = await admin.approveApplication({
+      id: app.id,
+      ...terms,
+      note: "ok",
+      policyExceptionReason
+    });
+    expect(approved.status).to.equal("APPROVED");
+    expect(approved.decisionNote).to.equal(
+      "ok | Excepción de política (PCLOUD_DELINQUENT, PCLOUD_UNCOLLECTIBLE): Deuda vieja ya saldada"
+    );
+    const [event] = await db.businessEvent.findMany({ where: { type: "application.approved" } });
+    expect(payloadOf(event).policyException).to.equal(true);
+    expect(payloadOf(event).credit.outcome).to.equal("REJECT");
   });
 
   it("reports stay with the cédula; mismatched applications and non-reviewers are refused", async () => {
