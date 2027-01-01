@@ -182,12 +182,14 @@ When a reviewer or admin rejects an application (dashboard, `mikro applications:
 or the copilot), the applicant gets an SMS through Twilio. The automatic out-of-area
 rejection at intake and every other status change (e.g. abandoned) send nothing.
 Applicants with no phone on file are skipped. Configure it in `mikro.json`; nothing
-is sent unless all four fields are set:
+is sent unless all five fields are set. The API key is a Restricted key whose only
+permission is creating messages; the auth token is never used:
 
 ```json
 "twilio": {
   "accountSid": "ACxxxxxxxx",
-  "authToken": "your-auth-token",
+  "apiKeySid": "SKxxxxxxxx",
+  "apiKeySecret": "your-api-key-secret",
   "from": "+18095550000",
   "rejectionMessage": "Gracias por tu interés en Mikro. En este momento no podemos aprobar tu solicitud."
 }

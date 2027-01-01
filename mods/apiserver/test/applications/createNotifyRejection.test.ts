@@ -7,7 +7,8 @@ import { createNotifyRejection } from "../../src/api/applications/createNotifyRe
 
 const CFG = {
   accountSid: "AC123",
-  authToken: "secret",
+  apiKeySid: "SK123",
+  apiKeySecret: "secret",
   from: "+18095550000",
   rejectionMessage: "Lo sentimos, su solicitud no fue aprobada."
 };

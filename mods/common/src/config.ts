@@ -121,12 +121,15 @@ const metaConversionsSchema = z.object({
  * Twilio SMS. Used to text the applicant `rejectionMessage` when a reviewer or
  * admin rejects their application (not on the automatic out-of-area rejection
  * at intake, and not on any other status change). Nothing is sent unless
- * `accountSid`, `authToken`, `from` and `rejectionMessage` are all set.
+ * `accountSid`, `apiKeySid`, `apiKeySecret`, `from` and `rejectionMessage` are
+ * all set.
  */
 const twilioSchema = z
   .object({
     accountSid: z.string().default(""),
-    authToken: z.string().default(""),
+    /** A Restricted API key ("SK…") that can only create messages. */
+    apiKeySid: z.string().default(""),
+    apiKeySecret: z.string().default(""),
     /** Sender: an E.164 Twilio number ("+1809…") or a Messaging Service SID ("MG…"). */
     from: z.string().default(""),
     /** The exact SMS text sent on rejection. */
@@ -695,7 +698,8 @@ export const mikroConfigSchema = z
     chatwoot: chatwootSchema.default(() => ({ url: "", accountId: 0, inboxId: 0, apiToken: "" })),
     twilio: twilioSchema.default(() => ({
       accountSid: "",
-      authToken: "",
+      apiKeySid: "",
+      apiKeySecret: "",
       from: "",
       rejectionMessage: ""
     }))
