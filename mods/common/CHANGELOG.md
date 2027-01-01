@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [3.22.0](https://github.com/psanders/mikro/compare/v3.21.0...v3.22.0) (2027-01-01)
+
+### Features
+
+- **apiserver:** send texts with a restricted Twilio API key ([#409](https://github.com/psanders/mikro/issues/409)) ([1abd569](https://github.com/psanders/mikro/commit/1abd56980852a5334b47e6a0351c1556ac36f1d1))
+
 # [3.21.0](https://github.com/psanders/mikro/compare/v3.20.4...v3.21.0) (2026-12-30)
 
 ### Features

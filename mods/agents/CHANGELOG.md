@@ -3,6 +3,10 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+# [3.22.0](https://github.com/psanders/mikro/compare/v3.21.0...v3.22.0) (2027-01-01)
+
+**Note:** Version bump only for package @mikro/agents
+
 # [3.21.0](https://github.com/psanders/mikro/compare/v3.20.4...v3.21.0) (2026-12-30)
 
 **Note:** Version bump only for package @mikro/agents
