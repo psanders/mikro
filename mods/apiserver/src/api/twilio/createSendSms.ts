@@ -10,7 +10,9 @@ const TWILIO_API_BASE_URL = "https://api.twilio.com/2010-04-01";
 
 export interface SendSmsDeps {
   accountSid: string;
-  authToken: string;
+  /** A Restricted API key that can only create messages, never the account's auth token. */
+  apiKeySid: string;
+  apiKeySecret: string;
   /** An E.164 Twilio number, or a Messaging Service SID ("MG…"). */
   from: string;
   /** Injected so tests never reach the network. */
@@ -20,8 +22,8 @@ export interface SendSmsDeps {
 export type SendSms = (to: string, body: string) => Promise<boolean>;
 
 export function createSendSms(deps: SendSmsDeps): SendSms {
-  const { accountSid, authToken, from, fetchFn = fetch } = deps;
-  const configured = Boolean(accountSid && authToken && from);
+  const { accountSid, apiKeySid, apiKeySecret, from, fetchFn = fetch } = deps;
+  const configured = Boolean(accountSid && apiKeySid && apiKeySecret && from);
 
   return async (to, body) => {
     if (!configured) return false;
@@ -31,7 +33,7 @@ export function createSendSms(deps: SendSmsDeps): SendSms {
       const res = await fetchFn(`${TWILIO_API_BASE_URL}/Accounts/${accountSid}/Messages.json`, {
         method: "POST",
         headers: {
-          Authorization: `Basic ${Buffer.from(`${accountSid}:${authToken}`).toString("base64")}`,
+          Authorization: `Basic ${Buffer.from(`${apiKeySid}:${apiKeySecret}`).toString("base64")}`,
           "Content-Type": "application/x-www-form-urlencoded"
         },
         body: form.toString()

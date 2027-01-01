@@ -210,7 +210,8 @@ describe("mikroConfigSchema — twilio", () => {
     if (parsed.success) {
       expect(parsed.data.twilio).to.deep.equal({
         accountSid: "",
-        authToken: "",
+        apiKeySid: "",
+        apiKeySecret: "",
         from: "",
         rejectionMessage: ""
       });
@@ -220,7 +221,8 @@ describe("mikroConfigSchema — twilio", () => {
   it("accepts credentials and the rejection message", () => {
     const twilio = {
       accountSid: "AC123",
-      authToken: "secret",
+      apiKeySid: "SK123",
+      apiKeySecret: "secret",
       from: "+18095550000",
       rejectionMessage: "Lo sentimos, su solicitud no fue aprobada."
     };
@@ -230,7 +232,7 @@ describe("mikroConfigSchema — twilio", () => {
   });
 
   it("rejects unknown keys", () => {
-    const parsed = mikroConfigSchema.safeParse({ ...base, twilio: { apiKey: "x" } });
+    const parsed = mikroConfigSchema.safeParse({ ...base, twilio: { authToken: "x" } });
     expect(parsed.success).to.equal(false);
   });
 });

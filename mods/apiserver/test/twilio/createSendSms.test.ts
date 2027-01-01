@@ -5,14 +5,19 @@ import { expect } from "chai";
 import sinon from "sinon";
 import { createSendSms } from "../../src/api/twilio/createSendSms.js";
 
-const CFG = { accountSid: "AC123", authToken: "secret", from: "+18095550000" };
+const CFG = {
+  accountSid: "AC123",
+  apiKeySid: "SK123",
+  apiKeySecret: "secret",
+  from: "+18095550000"
+};
 
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status });
 }
 
 describe("createSendSms", () => {
-  it("posts the message to Twilio with basic auth", async () => {
+  it("posts the message to Twilio, signing in with the API key", async () => {
     const fetchFn = sinon.stub().resolves(json({ sid: "SM1" }, 201));
     const sent = await createSendSms({ ...CFG, fetchFn })("+18095551234", "Hola");
 
@@ -22,7 +27,7 @@ describe("createSendSms", () => {
     expect(init.method).to.equal("POST");
     const headers = init.headers as Record<string, string>;
     expect(headers.Authorization).to.equal(
-      `Basic ${Buffer.from("AC123:secret").toString("base64")}`
+      `Basic ${Buffer.from("SK123:secret").toString("base64")}`
     );
     const form = new URLSearchParams(String(init.body));
     expect(form.get("To")).to.equal("+18095551234");
@@ -42,7 +47,7 @@ describe("createSendSms", () => {
 
   it("does nothing when unconfigured", async () => {
     const fetchFn = sinon.stub();
-    const sent = await createSendSms({ ...CFG, authToken: "", fetchFn })("+18095551234", "Hola");
+    const sent = await createSendSms({ ...CFG, apiKeySecret: "", fetchFn })("+18095551234", "Hola");
     expect(sent).to.equal(false);
     expect(fetchFn.called).to.equal(false);
   });

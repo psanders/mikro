@@ -149,5 +149,11 @@
   },
   "metaConversions": { "pixelId": "", "accessToken": "", "testEventCode": "" },
   "chatwoot": { "url": "", "accountId": 0, "inboxId": 0, "apiToken": "" },
-  "twilio": { "accountSid": "", "authToken": "", "from": "", "rejectionMessage": "" }
+  "twilio": {
+    "accountSid": "",
+    "apiKeySid": "",
+    "apiKeySecret": "",
+    "from": "",
+    "rejectionMessage": ""
+  }
 }
