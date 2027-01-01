@@ -15,11 +15,11 @@
     "report:example": "tsx scripts/generateExampleReport.ts"
   },
   "dependencies": {
-    "@fonoster/logger": "^0.27.0",
-    "@langchain/anthropic": "^1.5.12",
+    "@fonoster/logger": "^0.72.0",
+    "@langchain/anthropic": "^1.6.12",
     "@langchain/core": "^1.1.17",
-    "@langchain/google-genai": "^2.3.2",
-    "@langchain/openai": "^1.6.2",
+    "@langchain/google-genai": "^2.3.12",
+    "@langchain/openai": "^1.9.1",
     "@mikro/common": "^3.22.0",
     "ansis": "^3.17.0",
     "cli-table3": "^0.6.5",
@@ -31,9 +31,9 @@
     "@types/node": "^22.20.5",
     "@types/sinon": "^21.0.0",
     "chai": "^6.3.0",
-    "mocha": "^11.8.0",
+    "mocha": "^11.8.2",
     "sinon": "^21.0.1",
-    "tsx": "^4.23.15",
+    "tsx": "^4.23.16",
     "typescript": "^5.9.3"
   }
 }
